@@ -203,7 +203,8 @@ def rollout(catalog: Catalog, places: Sequence[Place], soak: int = 24, notice: i
         raise ValueError(f"no way for {', '.join(stuck)}")
     since: dict[tuple[str, tuple[str, int]], int] = {}  # when a bad version came to a place
     events, hit, finished, hour = [], set(), dict.fromkeys(plans, 0), 0
-    while any(plans.values()):
+    # The last place may still find out that what it got is bad.
+    while any(plans.values()) or any(version not in catalog.recalled for _, version in since):
         noticed = {version for (_, version), begin in since.items() if hour - begin >= notice}
         if noticed - catalog.recalled:
             catalog = Catalog(catalog.versions, catalog.rules, catalog.one_by_one, catalog.recalled | noticed)  # fmt: skip

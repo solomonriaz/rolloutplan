@@ -192,3 +192,11 @@ def test_the_ring_before_has_to_be_quiet():
     catalog, now, goal = Catalog({"a": 2}), {"a": 1}, {"a": 2}
     result = rollout(catalog, [Place("x", now, goal), Place("y", now, goal, ring=1)], soak=10)
     assert [(e.hour, e.place) for e in result.events] == [(0, "x"), (10, "y")]
+
+
+def test_a_bad_version_is_noticed_in_the_last_place_too():
+    catalog = Catalog({"shop": 2})
+    result = rollout(catalog, [Place("x", {"shop": 1}, {"shop": 2})], notice=3, bad=[("shop", 2)])
+    assert result.end == {"x": {"shop": 1}}
+    assert result.recalled == {("shop", 2)}
+    assert [e.hour for e in result.events] == [0, 3]
